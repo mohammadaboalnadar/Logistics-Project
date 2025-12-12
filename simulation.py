@@ -14,6 +14,7 @@ DB_PATH = "logistics.db"
 # Constants
 NYC_LAT = 40.7128
 NYC_LON = -74.0060
+NUM_TRUCKS = 5  # Number of trucks to create
 ORDER_RADIUS = 0.1  # Degrees around NYC for order generation
 MOVE_STEP = 0.001  # Movement step per tick
 DELIVERY_THRESHOLD = 0.002  # Distance threshold for delivery completion
@@ -39,7 +40,8 @@ def setup_database():
             status TEXT NOT NULL DEFAULT 'IDLE',
             lat REAL NOT NULL,
             lon REAL NOT NULL,
-            current_order_id INTEGER
+            current_order_id INTEGER,
+            FOREIGN KEY (current_order_id) REFERENCES orders(id)
         )
     """)
     
@@ -68,15 +70,15 @@ def seed_trucks():
     count = cursor.fetchone()[0]
     
     if count == 0:
-        # Create 5 trucks at NYC location
-        for i in range(5):
+        # Create NUM_TRUCKS trucks at NYC location
+        for i in range(NUM_TRUCKS):
             cursor.execute("""
                 INSERT INTO trucks (status, lat, lon, current_order_id)
                 VALUES ('IDLE', ?, ?, NULL)
             """, (NYC_LAT, NYC_LON))
         
         conn.commit()
-        print(f"✓ Seeded {5} trucks at NYC location (lat={NYC_LAT}, lon={NYC_LON})")
+        print(f"✓ Seeded {NUM_TRUCKS} trucks at NYC location (lat={NYC_LAT}, lon={NYC_LON})")
     else:
         print(f"✓ Trucks already exist ({count} trucks)")
     
